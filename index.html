@@ -1,4 +1,3 @@
-проверь код и исправь при необходимости
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -7,28 +6,37 @@
 <title>Трасса Погони: VW Sharan 1.9 TDI vs ГАИ</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
-  body {
+  html, body {
     background: #0d1117;
     color: #e6edf3;
     font-family: 'Segoe UI', Roboto, Arial, sans-serif;
     overflow: hidden;
+    touch-action: none;
     display: flex;
     justify-content: center;
     align-items: center;
-    height: 100vh;
+    height: 100dvh;
     width: 100vw;
   }
   #gameContainer {
     position: relative;
     width: 100%;
     max-width: 1100px;
-    height: 100vh;
+    height: 100dvh;
     max-height: 760px;
     background: #1b222c;
     border: 2px solid #30363d;
     border-radius: 10px;
     overflow: hidden;
     box-shadow: 0 12px 40px rgba(0,0,0,0.8);
+  }
+  @media (max-width: 768px) {
+    #gameContainer {
+      max-width: 100vw;
+      max-height: 100dvh;
+      border: none;
+      border-radius: 0;
+    }
   }
   #gameContainer:fullscreen, #gameContainer:-webkit-full-screen {
     max-width: 100vw;
@@ -45,46 +53,48 @@
   #hudTop {
     position: absolute;
     top: 8px;
-    left: 10px;
-    right: 10px;
+    left: 8px;
+    right: 8px;
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
     pointer-events: none;
-    gap: 8px;
+    gap: 6px;
     z-index: 5;
+    flex-wrap: wrap;
   }
   .hud-box {
-    background: rgba(13, 17, 23, 0.82);
+    background: rgba(13, 17, 23, 0.84);
     border: 1px solid rgba(255, 255, 255, 0.15);
     backdrop-filter: blur(4px);
-    padding: 6px 12px;
+    padding: 5px 10px;
     border-radius: 8px;
-    font-size: 13px;
-    line-height: 1.35;
+    font-size: 12px;
+    line-height: 1.3;
   }
-  .hud-title { color: #8b949e; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; }
-  .hud-val { font-weight: 700; font-size: 16px; color: #fff; }
-  @keyframes blink { 50% { opacity: 0.4; } }
+  .hud-title { color: #8b949e; font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .hud-val { font-weight: 700; font-size: 15px; color: #fff; }
 
   #routeRadar {
     flex: 1;
+    min-width: 150px;
     max-width: 420px;
     background: rgba(13, 17, 23, 0.85);
     border: 1px solid rgba(255, 255, 255, 0.18);
     border-radius: 8px;
-    padding: 6px 12px;
+    padding: 5px 10px;
   }
   .radar-header {
     display: flex;
     justify-content: space-between;
     font-size: 11px;
     color: #c9d1d9;
-    margin-bottom: 5px;
+    margin-bottom: 4px;
+    gap: 4px;
   }
   .radar-track {
     position: relative;
-    height: 10px;
+    height: 9px;
     background: #21262d;
     border-radius: 5px;
     border: 1px solid #30363d;
@@ -98,69 +108,74 @@
 
   #topControls {
     display: flex;
-    gap: 6px;
+    gap: 5px;
     pointer-events: auto;
   }
   .icon-btn {
-    background: rgba(13, 17, 23, 0.85);
+    background: rgba(13, 17, 23, 0.88);
     border: 1px solid rgba(255,255,255,0.25);
     color: #fff;
-    padding: 6px 10px;
+    padding: 6px 9px;
     border-radius: 8px;
     cursor: pointer;
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 600;
   }
   .icon-btn:hover { background: #30363d; }
 
   #speedWidget {
     position: absolute;
-    bottom: 14px;
+    bottom: 84px;
     left: 50%;
     transform: translateX(-50%);
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
     background: rgba(13, 17, 23, 0.88);
     border: 1px solid rgba(88, 166, 255, 0.4);
-    padding: 8px 18px;
+    padding: 6px 14px;
     border-radius: 30px;
     pointer-events: none;
     z-index: 5;
+    white-space: nowrap;
+  }
+  @media (min-width: 769px) {
+    #speedWidget { bottom: 16px; }
   }
   .speed-num {
-    font-size: 26px;
+    font-size: 22px;
     font-weight: 800;
     color: #58a6ff;
     font-variant-numeric: tabular-nums;
   }
   .speed-limit-sign {
-    width: 38px;
-    height: 38px;
+    width: 34px;
+    height: 34px;
     border-radius: 50%;
     background: #fff;
     border: 4px solid #d93025;
     color: #000;
     font-weight: 900;
-    font-size: 14px;
+    font-size: 13px;
     display: flex;
     align-items: center;
     justify-content: center;
+    flex-shrink: 0;
   }
 
   #radioBanner {
     position: absolute;
-    top: 72px;
+    top: 76px;
     left: 50%;
     transform: translateX(-50%);
-    background: rgba(10, 25, 47, 0.92);
+    background: rgba(10, 25, 47, 0.94);
     border: 1px solid #388bfd;
     color: #a5d6ff;
-    padding: 7px 16px;
+    padding: 7px 14px;
     border-radius: 8px;
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 600;
-    max-width: 85%;
+    max-width: 90%;
     text-align: center;
     display: none;
     z-index: 6;
@@ -168,7 +183,7 @@
   }
   #radioBanner.secret {
     border-color: #f85149;
-    background: rgba(45, 12, 16, 0.94);
+    background: rgba(45, 12, 16, 0.95);
     color: #ffa198;
   }
 
@@ -186,13 +201,13 @@
   #touchControls.hidden-keys { opacity: 0; pointer-events: none; }
   .touch-group { display: flex; gap: 10px; pointer-events: auto; }
   .touch-btn {
-    width: 58px;
-    height: 58px;
+    width: 62px;
+    height: 62px;
     border-radius: 50%;
-    background: rgba(255, 255, 255, 0.14);
-    border: 1px solid rgba(255, 255, 255, 0.3);
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.35);
     color: #fff;
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 700;
     display: flex;
     align-items: center;
@@ -204,11 +219,11 @@
   #menuOverlay {
     position: absolute;
     inset: 0;
-    background: rgba(13, 17, 23, 0.94);
+    background: rgba(13, 17, 23, 0.95);
     z-index: 20;
     display: flex;
     flex-direction: column;
-    padding: 16px;
+    padding: 14px;
     overflow-y: auto;
   }
   .menu-header {
@@ -221,21 +236,21 @@
     flex-wrap: wrap;
     gap: 8px;
   }
-  .menu-header h1 { font-size: 20px; color: #58a6ff; }
+  .menu-header h1 { font-size: 18px; color: #58a6ff; }
   .balance-badge {
     background: #1f6feb;
     padding: 5px 12px;
     border-radius: 20px;
     font-weight: 700;
-    font-size: 14px;
+    font-size: 13px;
   }
   .result-banner {
-    padding: 12px;
+    padding: 10px;
     border-radius: 8px;
     margin-bottom: 12px;
     text-align: center;
     font-weight: 700;
-    font-size: 16px;
+    font-size: 14px;
     display: none;
   }
   .result-banner.win { background: rgba(46, 160, 67, 0.25); border: 1px solid #3fb950; color: #7ee787; }
@@ -246,7 +261,7 @@
     background: #21262d;
     border: 1px solid #30363d;
     color: #c9d1d9;
-    padding: 7px 14px;
+    padding: 7px 12px;
     border-radius: 6px;
     cursor: pointer;
     font-weight: 600;
@@ -257,7 +272,7 @@
   .tab-content { display: none; flex: 1; }
   .tab-content.active { display: block; }
 
-  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
   .card {
     background: #161b22;
     border: 1px solid #30363d;
@@ -271,7 +286,7 @@
     background: #238636;
     color: #fff;
     border: none;
-    padding: 7px 12px;
+    padding: 8px 12px;
     border-radius: 6px;
     cursor: pointer;
     font-weight: 600;
@@ -281,23 +296,24 @@
   .btn.blue { background: #1f6feb; }
   .btn.start-btn {
     width: 100%;
-    padding: 12px;
-    font-size: 17px;
+    padding: 13px;
+    font-size: 16px;
     background: linear-gradient(90deg, #238636, #2ea043);
     margin-top: 12px;
   }
   select {
     width: 100%;
-    padding: 7px;
+    padding: 8px;
     background: #0d1117;
     color: #fff;
     border: 1px solid #30363d;
     border-radius: 6px;
-    margin-top: 4px;
+    margin-top: 6px;
+    font-size: 13px;
   }
-  .color-row { display: flex; gap: 6px; margin-top: 6px; }
+  .color-row { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
   .color-swatch {
-    width: 24px; height: 24px; border-radius: 50%; border: 2px solid #fff; cursor: pointer;
+    width: 26px; height: 26px; border-radius: 50%; border: 2px solid #fff; cursor: pointer;
   }
   table { width: 100%; border-collapse: collapse; font-size: 13px; }
   th, td { border-bottom: 1px solid #30363d; padding: 7px; text-align: left; }
@@ -338,8 +354,8 @@
   <div id="speedWidget">
     <div class="speed-limit-sign" id="hudLimit">90</div>
     <div>
-      <div class="speed-num" id="hudSpeed">0 <span style="font-size:13px;">км/ч</span></div>
-      <div id="hudWeather" style="font-size:11px; color:#8b949e; text-align:center;">Ясно | Антирадар: ВЫКЛ</div>
+      <div class="speed-num" id="hudSpeed">0 <span style="font-size:12px;">км/ч</span></div>
+      <div id="hudWeather" style="font-size:10px; color:#8b949e; text-align:center;">Ясно | Антирадар: ВЫКЛ</div>
     </div>
   </div>
 
@@ -356,23 +372,17 @@
 
   <div id="menuOverlay">
     <div class="menu-header">
-      <h1>Трасса Погони: VW Sharan vs ГАИ</h1>
+      <h1>Трасса Погони: VW Sharan 1.9 TDI vs ГАИ</h1>
       <div class="balance-badge">Баланс: <span id="menuBalance">0</span> очков</div>
     </div>
 
     <div id="resultBanner" class="result-banner"></div>
 
     <div class="tabs">
-      <button class="tab-btn active" data-tab="garage">Гараж и тюнинг</button>
-      <button class="tab-btn" data-tab="route">Маршрут и погода</button>
-      <button class="tab-btn" data-tab="records">Рекорды</button>
-    </div>
-
-    <div id="tab-garage" class="tab-content active">
-      <div class="grid-2" id="carsGrid"></div>
-
-      <div class="card" style="margin-top:10px;">
 Use code with caution.
+Гараж и тюнинг
+Маршрут и погода
+Рекорды
 Цвет выбранного авто и спец-оборудование
 
 
@@ -398,7 +408,8 @@ Use code with caution.
 
 Трасса	Авто	Очки	Итог
 
-AI Mode reply for убери все эмоджи в текстеExport to Sheets
+AI Mode reply for погоня_по_трассе.index.html and проверь правильность кода HTML+JavaScript.
+Проверь его правильность, адаптацию под телефон, если есть ошибки то исправь и отправь код ткстомExport to Sheets
 ВЫЕХАТЬ НА ТРАССУ
 
 const STORAGE_KEY = 'sharan_gai_save_v1';
@@ -428,17 +439,29 @@ let save = loadSave();
 function loadSave() {
 try {
 const raw = JSON.parse(localStorage.getItem(STORAGE_KEY));
-return raw ? { ...defaultSave, ...raw, upgrades: { ...defaultSave.upgrades, ...(raw.upgrades || {}) } } : structuredClone(defaultSave);
-} catch { return structuredClone(defaultSave); }
+if (!raw) return JSON.parse(JSON.stringify(defaultSave));
+return {
+...defaultSave,
+...raw,
+upgrades: { ...defaultSave.upgrades, ...(raw.upgrades || {}) },
+carColors: { ...defaultSave.carColors, ...(raw.carColors || {}) },
+ownedCars: Array.isArray(raw.ownedCars) ? raw.ownedCars : ['sharan'],
+records: Array.isArray(raw.records) ? raw.records : []
+};
+} catch {
+return JSON.parse(JSON.stringify(defaultSave));
 }
-function persistSave() { localStorage.setItem(STORAGE_KEY, JSON.stringify(save)); }
+}
+function persistSave() {
+try { localStorage.setItem(STORAGE_KEY, JSON.stringify(save)); } catch {}
+}
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
 const container = document.getElementById('gameContainer');
 function resizeCanvas() {
 const rect = container.getBoundingClientRect();
-canvas.width = Math.max(320, Math.floor(rect.width));
-canvas.height = Math.max(320, Math.floor(rect.height));
+canvas.width = Math.max(300, Math.floor(rect.width));
+canvas.height = Math.max(300, Math.floor(rect.height));
 }
 resizeCanvas();
 window.addEventListener('resize', resizeCanvas);
@@ -448,6 +471,7 @@ function beep(freq = 600, dur = 0.08, type = 'sine', vol = 0.05) {
 if (!soundEnabled) return;
 try {
 audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+if (audioCtx.state === 'suspended') audioCtx.resume();
 const osc = audioCtx.createOscillator();
 const gain = audioCtx.createGain();
 osc.type = type;
@@ -458,17 +482,27 @@ osc.start();
 osc.stop(audioCtx.currentTime + dur);
 } catch {}
 }
-const keys = { ArrowUp: false, ArrowDown: false, ArrowLeft: false, ArrowRight: false };
+const keys = { ArrowUp: false, ArrowDown: false, ArrowLeft: false, ArrowRight: false, KeyW: false, KeyS: false, KeyA: false, KeyD: false };
 const touch = { up: false, down: false, left: false, right: false };
 const touchEl = document.getElementById('touchControls');
 function hideTouchTemporarily() { touchEl.classList.add('hidden-keys'); }
 window.addEventListener('keydown', (e) => {
-if (e.key in keys) { keys[e.key] = true; hideTouchTemporarily(); e.preventDefault(); }
+if (e.code in keys) {
+keys[e.code] = true;
+hideTouchTemporarily();
+e.preventDefault();
+}
 });
-window.addEventListener('keyup', (e) => { if (e.key in keys) keys[e.key] = false; });
+window.addEventListener('keyup', (e) => {
+if (e.code in keys) keys[e.code] = false;
+});
 function bindTouch(id, prop) {
 const el = document.getElementById(id);
-const set = (v) => (e) => { e.preventDefault(); touchEl.classList.remove('hidden-keys'); touch[prop] = v; };
+const set = (v) => (e) => {
+e.preventDefault();
+touchEl.classList.remove('hidden-keys');
+touch[prop] = v;
+};
 el.addEventListener('pointerdown', set(true));
 el.addEventListener('pointerup', set(false));
 el.addEventListener('pointercancel', set(false));
@@ -496,7 +530,7 @@ cameras: [],
 spikes: [],
 particles: [],
 spawnTimer: 0,
-radioTimer: 0,
+radioTimer: 8,
 lastCrewTier: 0,
 busted: 0
 };
@@ -554,9 +588,13 @@ COLORS.forEach(col => {
 const d = document.createElement('div');
 d.className = 'color-swatch';
 d.style.background = col;
+if ((save.carColors[save.selectedCar] || '#7d8590') === col) {
+d.style.outline = '2px solid #58a6ff';
+}
 d.onclick = () => {
 save.carColors[save.selectedCar] = col;
 persistSave();
+renderMenu();
 };
 swatches.appendChild(d);
 });
@@ -565,7 +603,7 @@ const items = [
 { key: 'radar', label: 'Антирадар (2000)', cost: 2000, done: save.upgrades.radar },
 { key: 'radio', label: 'Рация ГАИ (3000)', cost: 3000, done: save.upgrades.radio },
 { key: 'secretFreq', label: 'Секретная частота (2000)', cost: 2000, done: save.upgrades.secretFreq },
-{ key: 'tuning', label: Тюнинг ур. ${save.upgrades.tuning + 1}/3 (1500), cost: 1500, done: save.upgrades.tuning >= 3 }
+{ key: 'tuning', label: Тюнинг ур. ${Math.min(3, save.upgrades.tuning + 1)}/3 (1500), cost: 1500, done: save.upgrades.tuning >= 3 }
 ];
 upgradesRow.innerHTML = '';
 items.forEach(it => {
@@ -600,7 +638,10 @@ const freqBtn = document.getElementById('btnRadioFreq');
 freqBtn.onclick = () => {
 state.secretFreqActive = !state.secretFreqActive;
 freqBtn.textContent = state.secretFreqActive ? 'РАЦИЯ: СЕКРЕТ' : 'РАЦИЯ: ОБЫЧН.';
-showBanner(state.secretFreqActive ? 'Перехват: план-перехват и шипы впереди!' : 'Обычный канал ГАИ', state.secretFreqActive);
+showBanner(
+state.secretFreqActive ? 'Перехват: план-перехват и шипы впереди!' : 'Обычный канал ГАИ',
+state.secretFreqActive
+);
 };
 function startRace() {
 state.routeKey = document.getElementById('routeSelect').value;
@@ -614,11 +655,12 @@ state.playerX = 0;
 state.pursuitTimer = 0;
 state.lastCrewTier = 0;
 state.busted = 0;
+state.radioTimer = 6;
 state.traffic = [];
 state.cameras = [];
 state.spikes = [];
 state.particles = [];
-state.cops = [{ lane: -1, yOffset: 150, siren: 0 }];
+state.cops = [{ lane: -1, yOffset: 180, siren: 0 }];
 freqBtn.style.display = save.upgrades.secretFreq ? 'inline-block' : 'none';
 document.getElementById('menuOverlay').style.display = 'none';
 document.getElementById('resultBanner').style.display = 'none';
@@ -642,7 +684,8 @@ document.getElementById('menuOverlay').style.display = 'flex';
 renderMenu();
 }
 function getRoadMetrics() {
-const roadW = Math.min(canvas.width * 0.62, 460);
+const ratio = canvas.width < 600 ? 0.86 : 0.62;
+const roadW = Math.min(canvas.width * ratio, 460);
 const roadLeft = (canvas.width - roadW) / 2;
 const laneW = roadW / 4;
 return { roadW, roadLeft, laneW };
@@ -656,10 +699,10 @@ if (state.weatherMode === 'auto') {
 const p = state.distance / route.length;
 state.weather = p < 0.25 ? 'clear' : p < 0.5 ? 'rain' : p < 0.75 ? 'night' : 'snow';
 }
-const up = keys.ArrowUp || touch.up;
-const down = keys.ArrowDown || touch.down;
-const left = keys.ArrowLeft || touch.left;
-const right = keys.ArrowRight || touch.right;
+const up = keys.ArrowUp || keys.KeyW || touch.up;
+const down = keys.ArrowDown || keys.KeyS || touch.down;
+const left = keys.ArrowLeft || keys.KeyA || touch.left;
+const right = keys.ArrowRight || keys.KeyD || touch.right;
 const grip = state.weather === 'snow' ? 0.68 : state.weather === 'rain' ? 0.84 : car.grip;
 if (up) state.speed += 95 * car.accel * dt;
 else if (down) state.speed -= 140 * dt;
@@ -668,8 +711,9 @@ state.speed = Math.max(0, Math.min(maxSpeed, state.speed));
 const steerSpeed = (180 + state.speed * 0.45) * grip;
 if (left) state.playerX -= steerSpeed * dt;
 if (right) state.playerX += steerSpeed * dt;
-const { roadW, laneW } = getRoadMetrics();
-const limitX = roadW / 2 - 24;
+const { roadW, roadLeft, laneW } = getRoadMetrics();
+const carHalfW = Math.min(18, laneW * 0.34);
+const limitX = roadW / 2 - carHalfW - 4;
 if (Math.abs(state.playerX) > limitX) {
 state.playerX = Math.sign(state.playerX) * limitX;
 state.speed *= 0.94;
@@ -683,6 +727,18 @@ if (state.speed > state.limit + 12) {
 state.pursuitTimer = 5;
 } else {
 state.pursuitTimer = Math.max(0, state.pursuitTimer - dt);
+}
+if (save.upgrades.radio) {
+state.radioTimer -= dt;
+if (state.radioTimer <= 0) {
+state.radioTimer = 11;
+const messages = [
+Рация ГАИ: дежурный экипаж в районе ${route.towns[townIdx]},
+'Рация ГАИ: контроль скорости на ближайшем участке',
+state.pursuitTimer > 0 ? 'Рация ГАИ: нарушитель уходит, усилить преследование!' : 'Рация ГАИ: обстановка на трассе спокойная'
+];
+showBanner(messages[Math.floor(Math.random() * messages.length)], false);
+}
 }
 const crewTier = Math.floor(state.score / 3000);
 if (crewTier > state.lastCrewTier && state.cops.length < 4) {
@@ -701,18 +757,18 @@ y: -90,
 speed: 65 + Math.random() * 65,
 color: COLORS[Math.floor(Math.random() * COLORS.length)]
 });
-if (Math.random() < 0.22) state.cameras.push({ y: -60, flashed: false });
+if (Math.random() < 0.22) state.cameras.push({ y: -60, flashed: false, warned: false });
 if (state.pursuitTimer > 0 && Math.random() < 0.16) {
 state.spikes.push({ lane, y: -40 });
 }
 }
-const playerY = canvas.height * 0.72;
+const playerY = canvas.height * 0.68;
 const playerLaneX = canvas.width / 2 + state.playerX;
 for (let i = state.traffic.length - 1; i >= 0; i--) {
 const t = state.traffic[i];
 t.y += (pxPerSec - t.speed * 2.2) * dt;
-const tx = getRoadMetrics().roadLeft + (t.lane + 0.5) * laneW;
-if (Math.abs(tx - playerLaneX) < 34 && Math.abs(t.y - playerY) < 58) {
+const tx = roadLeft + (t.lane + 0.5) * laneW;
+if (Math.abs(tx - playerLaneX) < carHalfW * 1.8 && Math.abs(t.y - playerY) < 56) {
 state.speed *= 0.55;
 state.busted += 0.35;
 beep(160, 0.12, 'sawtooth', 0.07);
@@ -723,7 +779,9 @@ if (t.y > canvas.height + 120) state.traffic.splice(i, 1);
 for (let i = state.cameras.length - 1; i >= 0; i--) {
 const c = state.cameras[i];
 c.y += pxPerSec * dt;
-if (save.upgrades.radar && !c.flashed && c.y < playerY && playerY - c.y < 260) {
+if (save.upgrades.radar && !c.warned && c.y < playerY && playerY - c.y < 280) {
+c.warned = true;
+beep(740, 0.08, 'sine', 0.04);
 showBanner('Антирадар: камера впереди!');
 }
 if (!c.flashed && c.y >= playerY) {
@@ -740,8 +798,8 @@ if (c.y > canvas.height + 100) state.cameras.splice(i, 1);
 for (let i = state.spikes.length - 1; i >= 0; i--) {
 const s = state.spikes[i];
 s.y += pxPerSec * dt;
-const sx = getRoadMetrics().roadLeft + (s.lane + 0.5) * laneW;
-if (Math.abs(sx - playerLaneX) < 28 && Math.abs(s.y - playerY) < 26) {
+const sx = roadLeft + (s.lane + 0.5) * laneW;
+if (Math.abs(sx - playerLaneX) < carHalfW * 1.5 && Math.abs(s.y - playerY) < 26) {
 state.speed *= 0.4;
 state.busted += 0.55;
 showBanner('Наезд на шипы! Скорость упала.');
@@ -764,3 +822,117 @@ state.particles.push({
 x: Math.random() * canvas.width,
 y: -10,
 vy: state.weather === 'rain' ? 520 : 140,
+vx: state.weather === 'snow' ? (Math.random() - 0.5) * 40 : -30
+});
+}
+}
+for (let i = state.particles.length - 1; i >= 0; i--) {
+const p = state.particles[i];
+p.x += p.vx * dt;
+p.y += p.vy * dt;
+if (p.y > canvas.height) state.particles.splice(i, 1);
+}
+const pct = Math.min(100, Math.floor((state.distance / route.length) * 100));
+document.getElementById('hudScore').textContent = state.score;
+document.getElementById('hudCops').textContent = state.cops.length;
+document.getElementById('hudRegion').textContent = ГАИ | ${route.towns[townIdx]};
+document.getElementById('radarRouteName').textContent = route.name;
+document.getElementById('radarTownName').textContent = route.towns[townIdx];
+document.getElementById('radarPercent').textContent = pct + '%';
+document.getElementById('radarFill').style.width = pct + '%';
+document.getElementById('hudLimit').textContent = state.limit;
+document.getElementById('hudSpeed').innerHTML = ${Math.round(state.speed)} <span style="font-size:12px;">км/ч</span>;
+const wNames = { clear: 'Ясно', rain: 'Дождь', night: 'Ночь', snow: 'Зима' };
+document.getElementById('hudWeather').textContent = ${wNames[state.weather]} | Антирадар: ${save.upgrades.radar ? 'ВКЛ' : 'ВЫКЛ'};
+if (state.busted >= 1) finishRace(false);
+else if (state.distance >= route.length) finishRace(true);
+}
+function drawCar(x, y, color, isCop = false, sirenPhase = 0, scale = 1) {
+ctx.save();
+ctx.translate(x, y);
+ctx.scale(scale, scale);
+ctx.fillStyle = 'rgba(0,0,0,0.35)';
+ctx.fillRect(-20, -34, 44, 74);
+ctx.fillStyle = isCop ? '#e6edf3' : color;
+ctx.beginPath();
+if (ctx.roundRect) ctx.roundRect(-18, -36, 36, 72, 7);
+else ctx.rect(-18, -36, 36, 72);
+ctx.fill();
+if (isCop) {
+ctx.fillStyle = '#1f6feb';
+ctx.fillRect(-18, -10, 36, 20);
+}
+ctx.fillStyle = '#0d1117';
+ctx.fillRect(-14, -22, 28, 12);
+ctx.fillRect(-14, 12, 28, 10);
+if (isCop) {
+ctx.fillStyle = Math.sin(sirenPhase) > 0 ? '#ff3b30' : '#0a84ff';
+ctx.fillRect(-12, -4, 24, 7);
+}
+ctx.restore();
+}
+function draw() {
+const { roadW, roadLeft, laneW } = getRoadMetrics();
+const carScale = Math.min(1, (laneW * 0.72) / 36);
+ctx.fillStyle = state.weather === 'snow' ? '#cbd5e1' : state.weather === 'night' ? '#0b131e' : '#263a2d';
+ctx.fillRect(0, 0, canvas.width, canvas.height);
+ctx.fillStyle = state.weather === 'night' ? '#1c2128' : '#30363d';
+ctx.fillRect(roadLeft, 0, roadW, canvas.height);
+ctx.strokeStyle = '#d29922';
+ctx.lineWidth = 3;
+ctx.beginPath();
+ctx.moveTo(roadLeft + roadW / 2, 0);
+ctx.lineTo(roadLeft + roadW / 2, canvas.height);
+ctx.stroke();
+const offset = (state.distance % 60);
+ctx.strokeStyle = 'rgba(255,255,255,0.55)';
+ctx.setLineDash([28, 32]);
+[1, 3].forEach(i => {
+ctx.beginPath();
+ctx.moveTo(roadLeft + i * laneW, -60 + offset);
+ctx.lineTo(roadLeft + i * laneW, canvas.height + 60);
+ctx.stroke();
+});
+ctx.setLineDash([]);
+state.spikes.forEach(s => {
+const sx = roadLeft + (s.lane + 0.5) * laneW;
+ctx.fillStyle = '#ff7b72';
+ctx.fillRect(sx - laneW * 0.35, s.y - 5, laneW * 0.7, 10);
+});
+state.cameras.forEach(c => {
+ctx.fillStyle = c.flashed ? '#ff7b72' : '#58a6ff';
+ctx.fillRect(roadLeft - 12, c.y - 10, 12, 20);
+});
+state.traffic.forEach(t => {
+drawCar(roadLeft + (t.lane + 0.5) * laneW, t.y, t.color, false, 0, carScale);
+});
+const playerY = canvas.height * 0.68;
+const playerColor = save.carColors[save.selectedCar] || '#7d8590';
+drawCar(canvas.width / 2 + state.playerX, playerY, playerColor, false, 0, carScale);
+state.cops.forEach((cop, idx) => {
+const cx = canvas.width / 2 + state.playerX * 0.8 + (idx - 0.5) * (laneW * 0.7);
+drawCar(cx, playerY + cop.yOffset, '#e6edf3', true, cop.siren, carScale);
+});
+if (state.weather === 'rain') {
+ctx.strokeStyle = 'rgba(130, 190, 255, 0.45)';
+ctx.beginPath();
+state.particles.forEach(p => { ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - 4, p.y + 14); });
+ctx.stroke();
+} else if (state.weather === 'snow') {
+ctx.fillStyle = 'rgba(255,255,255,0.8)';
+state.particles.forEach(p => ctx.fillRect(p.x, p.y, 4, 4));
+}
+if (state.weather === 'night') {
+ctx.fillStyle = 'rgba(5, 10, 20, 0.48)';
+ctx.fillRect(0, 0, canvas.width, canvas.height);
+}
+}
+let lastTime = performance.now();
+function loop(now) {
+const dt = Math.min(0.05, (now - lastTime) / 1000);
+lastTime = now;
+update(dt);
+draw();
+requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
