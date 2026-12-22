@@ -1,0 +1,766 @@
+проверь код и исправь при необходимости
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Трасса Погони: VW Sharan 1.9 TDI vs ГАИ</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+  body {
+    background: #0d1117;
+    color: #e6edf3;
+    font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    width: 100vw;
+  }
+  #gameContainer {
+    position: relative;
+    width: 100%;
+    max-width: 1100px;
+    height: 100vh;
+    max-height: 760px;
+    background: #1b222c;
+    border: 2px solid #30363d;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.8);
+  }
+  #gameContainer:fullscreen, #gameContainer:-webkit-full-screen {
+    max-width: 100vw;
+    max-height: 100vh;
+    border: none;
+    border-radius: 0;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  #hudTop {
+    position: absolute;
+    top: 8px;
+    left: 10px;
+    right: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    pointer-events: none;
+    gap: 8px;
+    z-index: 5;
+  }
+  .hud-box {
+    background: rgba(13, 17, 23, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(4px);
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    line-height: 1.35;
+  }
+  .hud-title { color: #8b949e; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .hud-val { font-weight: 700; font-size: 16px; color: #fff; }
+  @keyframes blink { 50% { opacity: 0.4; } }
+
+  #routeRadar {
+    flex: 1;
+    max-width: 420px;
+    background: rgba(13, 17, 23, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 8px;
+    padding: 6px 12px;
+  }
+  .radar-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: #c9d1d9;
+    margin-bottom: 5px;
+  }
+  .radar-track {
+    position: relative;
+    height: 10px;
+    background: #21262d;
+    border-radius: 5px;
+    border: 1px solid #30363d;
+  }
+  .radar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #1f6feb, #58a6ff);
+    border-radius: 4px;
+    width: 0%;
+  }
+
+  #topControls {
+    display: flex;
+    gap: 6px;
+    pointer-events: auto;
+  }
+  .icon-btn {
+    background: rgba(13, 17, 23, 0.85);
+    border: 1px solid rgba(255,255,255,0.25);
+    color: #fff;
+    padding: 6px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .icon-btn:hover { background: #30363d; }
+
+  #speedWidget {
+    position: absolute;
+    bottom: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: rgba(13, 17, 23, 0.88);
+    border: 1px solid rgba(88, 166, 255, 0.4);
+    padding: 8px 18px;
+    border-radius: 30px;
+    pointer-events: none;
+    z-index: 5;
+  }
+  .speed-num {
+    font-size: 26px;
+    font-weight: 800;
+    color: #58a6ff;
+    font-variant-numeric: tabular-nums;
+  }
+  .speed-limit-sign {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: #fff;
+    border: 4px solid #d93025;
+    color: #000;
+    font-weight: 900;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #radioBanner {
+    position: absolute;
+    top: 72px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(10, 25, 47, 0.92);
+    border: 1px solid #388bfd;
+    color: #a5d6ff;
+    padding: 7px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    max-width: 85%;
+    text-align: center;
+    display: none;
+    z-index: 6;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.6);
+  }
+  #radioBanner.secret {
+    border-color: #f85149;
+    background: rgba(45, 12, 16, 0.94);
+    color: #ffa198;
+  }
+
+  #touchControls {
+    position: absolute;
+    bottom: 12px;
+    left: 12px;
+    right: 12px;
+    display: flex;
+    justify-content: space-between;
+    pointer-events: none;
+    z-index: 7;
+    transition: opacity 0.25s;
+  }
+  #touchControls.hidden-keys { opacity: 0; pointer-events: none; }
+  .touch-group { display: flex; gap: 10px; pointer-events: auto; }
+  .touch-btn {
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    touch-action: none;
+  }
+  .touch-btn:active { background: rgba(88, 166, 255, 0.45); }
+
+  #menuOverlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(13, 17, 23, 0.94);
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    padding: 16px;
+    overflow-y: auto;
+  }
+  .menu-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #30363d;
+    padding-bottom: 10px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .menu-header h1 { font-size: 20px; color: #58a6ff; }
+  .balance-badge {
+    background: #1f6feb;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-weight: 700;
+    font-size: 14px;
+  }
+  .result-banner {
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 12px;
+    text-align: center;
+    font-weight: 700;
+    font-size: 16px;
+    display: none;
+  }
+  .result-banner.win { background: rgba(46, 160, 67, 0.25); border: 1px solid #3fb950; color: #7ee787; }
+  .result-banner.lose { background: rgba(248, 81, 73, 0.25); border: 1px solid #f85149; color: #ffa198; }
+
+  .tabs { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+  .tab-btn {
+    background: #21262d;
+    border: 1px solid #30363d;
+    color: #c9d1d9;
+    padding: 7px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 13px;
+  }
+  .tab-btn.active { background: #1f6feb; color: #fff; border-color: #58a6ff; }
+
+  .tab-content { display: none; flex: 1; }
+  .tab-content.active { display: block; }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+  .card {
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 8px;
+    padding: 10px;
+  }
+  .card.selected { border-color: #58a6ff; background: #1c2430; }
+  .card h3 { font-size: 15px; margin-bottom: 4px; color: #fff; }
+  .card p { font-size: 12px; color: #8b949e; margin-bottom: 8px; }
+  .btn {
+    background: #238636;
+    color: #fff;
+    border: none;
+    padding: 7px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 13px;
+  }
+  .btn:disabled { background: #30363d; color: #8b949e; cursor: not-allowed; }
+  .btn.blue { background: #1f6feb; }
+  .btn.start-btn {
+    width: 100%;
+    padding: 12px;
+    font-size: 17px;
+    background: linear-gradient(90deg, #238636, #2ea043);
+    margin-top: 12px;
+  }
+  select {
+    width: 100%;
+    padding: 7px;
+    background: #0d1117;
+    color: #fff;
+    border: 1px solid #30363d;
+    border-radius: 6px;
+    margin-top: 4px;
+  }
+  .color-row { display: flex; gap: 6px; margin-top: 6px; }
+  .color-swatch {
+    width: 24px; height: 24px; border-radius: 50%; border: 2px solid #fff; cursor: pointer;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { border-bottom: 1px solid #30363d; padding: 7px; text-align: left; }
+</style>
+</head>
+<body>
+
+<div id="gameContainer">
+  <canvas id="gameCanvas"></canvas>
+
+  <div id="hudTop">
+    <div class="hud-box">
+      <div class="hud-title">Очки / Экипажи</div>
+      <div class="hud-val"><span id="hudScore">0</span> | ГАИ: <span id="hudCops">1</span></div>
+      <div id="hudRegion" style="font-size:11px; color:#58a6ff;">ГАИ г. Пинск</div>
+    </div>
+
+    <div id="routeRadar">
+      <div class="radar-header">
+        <span id="radarRouteName">Трасса М10</span>
+        <span id="radarTownName">Старт: Пинск</span>
+        <span id="radarPercent">0%</span>
+      </div>
+      <div class="radar-track" id="radarTrack">
+        <div class="radar-fill" id="radarFill"></div>
+      </div>
+    </div>
+
+    <div id="topControls">
+      <button class="icon-btn" id="btnRadioFreq" title="Частота рации" style="display:none;">РАЦИЯ: ОБЫЧН.</button>
+      <button class="icon-btn" id="btnSound" title="Звук">ЗВУК: ВКЛ</button>
+      <button class="icon-btn" id="btnFullscreen" title="На весь экран">ЭКРАН</button>
+    </div>
+  </div>
+
+  <div id="radioBanner"></div>
+
+  <div id="speedWidget">
+    <div class="speed-limit-sign" id="hudLimit">90</div>
+    <div>
+      <div class="speed-num" id="hudSpeed">0 <span style="font-size:13px;">км/ч</span></div>
+      <div id="hudWeather" style="font-size:11px; color:#8b949e; text-align:center;">Ясно | Антирадар: ВЫКЛ</div>
+    </div>
+  </div>
+
+  <div id="touchControls">
+    <div class="touch-group">
+      <button class="touch-btn" id="btnLeft">ВЛЕВО</button>
+      <button class="touch-btn" id="btnRight">ВПРАВО</button>
+    </div>
+    <div class="touch-group">
+      <button class="touch-btn" id="btnDown">ТОРМОЗ</button>
+      <button class="touch-btn" id="btnUp">ГАЗ</button>
+    </div>
+  </div>
+
+  <div id="menuOverlay">
+    <div class="menu-header">
+      <h1>Трасса Погони: VW Sharan vs ГАИ</h1>
+      <div class="balance-badge">Баланс: <span id="menuBalance">0</span> очков</div>
+    </div>
+
+    <div id="resultBanner" class="result-banner"></div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="garage">Гараж и тюнинг</button>
+      <button class="tab-btn" data-tab="route">Маршрут и погода</button>
+      <button class="tab-btn" data-tab="records">Рекорды</button>
+    </div>
+
+    <div id="tab-garage" class="tab-content active">
+      <div class="grid-2" id="carsGrid"></div>
+
+      <div class="card" style="margin-top:10px;">
+Use code with caution.
+Цвет выбранного авто и спец-оборудование
+
+
+
+Выбор трассы
+
+М10 (Пинск - Столин - Житковичи)
+М4 (Могилёв - Березино - Минск)
+Р156 (Пинск - Лунинец - Микашевичи)
+
+
+
+Погода (или автосмена)
+
+Автосмена (день, ночь, дождь, зима)
+Ясно
+Ночь
+Дождь
+Зима / снег
+
+
+
+
+Трасса	Авто	Очки	Итог
+
+AI Mode reply for убери все эмоджи в текстеExport to Sheets
+ВЫЕХАТЬ НА ТРАССУ
+
+const STORAGE_KEY = 'sharan_gai_save_v1';
+const defaultSave = {
+points: 1500,
+selectedCar: 'sharan',
+ownedCars: ['sharan'],
+carColors: { sharan: '#7d8590' },
+upgrades: { radar: false, radio: false, secretFreq: false, tuning: 0 },
+records: []
+};
+const CARS = [
+{ id: 'sharan', name: 'VW Sharan 1.9 TDI', price: 0, speed: 185, accel: 1.0, grip: 0.92 },
+{ id: 'audi80', name: 'Audi 80 B4', price: 1500, speed: 196, accel: 1.08, grip: 0.95 },
+{ id: 'passat', name: 'VW Passat B5', price: 2800, speed: 212, accel: 1.15, grip: 0.98 },
+{ id: 'w124', name: 'Mercedes W124', price: 4200, speed: 224, accel: 1.2, grip: 1.0 },
+{ id: 'e39', name: 'BMW E39', price: 6000, speed: 242, accel: 1.32, grip: 1.05 },
+{ id: 'octavia', name: 'Skoda Octavia RS', price: 7800, speed: 255, accel: 1.4, grip: 1.1 }
+];
+const ROUTES = {
+M10: { name: 'Трасса М10', length: 14000, towns: ['Пинск', 'Иваново', 'Дрогичин', 'Столин', 'Житковичи'] },
+M4: { name: 'Трасса М4', length: 13000, towns: ['Могилёв', 'Белыничи', 'Березино', 'Червень', 'Минск'] },
+R156: { name: 'Трасса Р156', length: 11000, towns: ['Пинск', 'Логишин', 'Лунинец', 'Синкевичи', 'Микашевичи'] }
+};
+const COLORS = ['#7d8590', '#11161d', '#c9d1d9', '#1f6feb', '#d93025', '#2ea043', '#d29922'];
+let save = loadSave();
+function loadSave() {
+try {
+const raw = JSON.parse(localStorage.getItem(STORAGE_KEY));
+return raw ? { ...defaultSave, ...raw, upgrades: { ...defaultSave.upgrades, ...(raw.upgrades || {}) } } : structuredClone(defaultSave);
+} catch { return structuredClone(defaultSave); }
+}
+function persistSave() { localStorage.setItem(STORAGE_KEY, JSON.stringify(save)); }
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+const container = document.getElementById('gameContainer');
+function resizeCanvas() {
+const rect = container.getBoundingClientRect();
+canvas.width = Math.max(320, Math.floor(rect.width));
+canvas.height = Math.max(320, Math.floor(rect.height));
+}
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+let soundEnabled = true;
+let audioCtx = null;
+function beep(freq = 600, dur = 0.08, type = 'sine', vol = 0.05) {
+if (!soundEnabled) return;
+try {
+audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+const osc = audioCtx.createOscillator();
+const gain = audioCtx.createGain();
+osc.type = type;
+osc.frequency.value = freq;
+gain.gain.value = vol;
+osc.connect(gain).connect(audioCtx.destination);
+osc.start();
+osc.stop(audioCtx.currentTime + dur);
+} catch {}
+}
+const keys = { ArrowUp: false, ArrowDown: false, ArrowLeft: false, ArrowRight: false };
+const touch = { up: false, down: false, left: false, right: false };
+const touchEl = document.getElementById('touchControls');
+function hideTouchTemporarily() { touchEl.classList.add('hidden-keys'); }
+window.addEventListener('keydown', (e) => {
+if (e.key in keys) { keys[e.key] = true; hideTouchTemporarily(); e.preventDefault(); }
+});
+window.addEventListener('keyup', (e) => { if (e.key in keys) keys[e.key] = false; });
+function bindTouch(id, prop) {
+const el = document.getElementById(id);
+const set = (v) => (e) => { e.preventDefault(); touchEl.classList.remove('hidden-keys'); touch[prop] = v; };
+el.addEventListener('pointerdown', set(true));
+el.addEventListener('pointerup', set(false));
+el.addEventListener('pointercancel', set(false));
+el.addEventListener('pointerleave', set(false));
+}
+bindTouch('btnLeft', 'left');
+bindTouch('btnRight', 'right');
+bindTouch('btnUp', 'up');
+bindTouch('btnDown', 'down');
+let state = {
+running: false,
+routeKey: 'M10',
+weatherMode: 'auto',
+weather: 'clear',
+secretFreqActive: false,
+distance: 0,
+score: 0,
+speed: 0,
+playerX: 0,
+limit: 90,
+pursuitTimer: 0,
+cops: [],
+traffic: [],
+cameras: [],
+spikes: [],
+particles: [],
+spawnTimer: 0,
+radioTimer: 0,
+lastCrewTier: 0,
+busted: 0
+};
+let bannerTimer = null;
+function showBanner(text, secret = false) {
+const b = document.getElementById('radioBanner');
+b.textContent = text;
+b.className = secret ? 'secret' : '';
+b.style.display = 'block';
+clearTimeout(bannerTimer);
+bannerTimer = setTimeout(() => { b.style.display = 'none'; }, 3500);
+}
+document.querySelectorAll('.tab-btn').forEach(btn => {
+btn.addEventListener('click', () => {
+document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+btn.classList.add('active');
+document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+renderMenu();
+});
+});
+function renderMenu() {
+document.getElementById('menuBalance').textContent = save.points;
+const carsGrid = document.getElementById('carsGrid');
+carsGrid.innerHTML = '';
+CARS.forEach(car => {
+const owned = save.ownedCars.includes(car.id);
+const selected = save.selectedCar === car.id;
+const card = document.createElement('div');
+card.className = 'card' + (selected ? ' selected' : '');
+card.innerHTML = `
+${car.name}
+Макс. скорость: \({car.speed} км/ч | Разгон: \){car.accel.toFixed(2)}
+<button class="btn ${selected ? 'blue' : ''}" ${!owned && save.points < car.price ? 'disabled' : ''}>
+${selected ? 'Выбрано' : owned ? 'Выбрать' : Купить (${car.price} очков)}
+
+`;
+card.querySelector('button').onclick = () => {
+if (owned) {
+save.selectedCar = car.id;
+} else if (save.points >= car.price) {
+save.points -= car.price;
+save.ownedCars.push(car.id);
+save.carColors[car.id] = '#11161d';
+save.selectedCar = car.id;
+}
+persistSave();
+renderMenu();
+};
+carsGrid.appendChild(card);
+});
+const swatches = document.getElementById('colorSwatches');
+swatches.innerHTML = '';
+COLORS.forEach(col => {
+const d = document.createElement('div');
+d.className = 'color-swatch';
+d.style.background = col;
+d.onclick = () => {
+save.carColors[save.selectedCar] = col;
+persistSave();
+};
+swatches.appendChild(d);
+});
+const upgradesRow = document.getElementById('upgradesRow');
+const items = [
+{ key: 'radar', label: 'Антирадар (2000)', cost: 2000, done: save.upgrades.radar },
+{ key: 'radio', label: 'Рация ГАИ (3000)', cost: 3000, done: save.upgrades.radio },
+{ key: 'secretFreq', label: 'Секретная частота (2000)', cost: 2000, done: save.upgrades.secretFreq },
+{ key: 'tuning', label: Тюнинг ур. ${save.upgrades.tuning + 1}/3 (1500), cost: 1500, done: save.upgrades.tuning >= 3 }
+];
+upgradesRow.innerHTML = '';
+items.forEach(it => {
+const b = document.createElement('button');
+b.className = 'btn blue';
+b.textContent = it.done ? ${it.label.split('(')[0].trim()} (Куплено) : it.label;
+b.disabled = it.done || save.points < it.cost;
+b.onclick = () => {
+save.points -= it.cost;
+if (it.key === 'tuning') save.upgrades.tuning++;
+else save.upgrades[it.key] = true;
+persistSave();
+renderMenu();
+};
+upgradesRow.appendChild(b);
+});
+const recBody = document.getElementById('recordsBody');
+recBody.innerHTML = save.records.slice(0, 10).map(r =>
+<tr><td>${r.route}</td><td>${r.car}</td><td>${r.score}</td><td>${r.win ? 'Финиш' : 'Задержан'}</td></tr>
+).join('') || 'Заездов пока нет';
+}
+renderMenu();
+document.getElementById('btnSound').onclick = () => {
+soundEnabled = !soundEnabled;
+document.getElementById('btnSound').textContent = soundEnabled ? 'ЗВУК: ВКЛ' : 'ЗВУК: ВЫКЛ';
+};
+document.getElementById('btnFullscreen').onclick = () => {
+if (!document.fullscreenElement) container.requestFullscreen?.().catch(() => {});
+else document.exitFullscreen?.().catch(() => {});
+};
+const freqBtn = document.getElementById('btnRadioFreq');
+freqBtn.onclick = () => {
+state.secretFreqActive = !state.secretFreqActive;
+freqBtn.textContent = state.secretFreqActive ? 'РАЦИЯ: СЕКРЕТ' : 'РАЦИЯ: ОБЫЧН.';
+showBanner(state.secretFreqActive ? 'Перехват: план-перехват и шипы впереди!' : 'Обычный канал ГАИ', state.secretFreqActive);
+};
+function startRace() {
+state.routeKey = document.getElementById('routeSelect').value;
+state.weatherMode = document.getElementById('weatherSelect').value;
+state.weather = state.weatherMode === 'auto' ? 'clear' : state.weatherMode;
+state.running = true;
+state.distance = 0;
+state.score = 0;
+state.speed = 0;
+state.playerX = 0;
+state.pursuitTimer = 0;
+state.lastCrewTier = 0;
+state.busted = 0;
+state.traffic = [];
+state.cameras = [];
+state.spikes = [];
+state.particles = [];
+state.cops = [{ lane: -1, yOffset: 150, siren: 0 }];
+freqBtn.style.display = save.upgrades.secretFreq ? 'inline-block' : 'none';
+document.getElementById('menuOverlay').style.display = 'none';
+document.getElementById('resultBanner').style.display = 'none';
+showBanner('Старт! Следите за знаками скорости и камерами.');
+}
+document.getElementById('btnStartRace').onclick = startRace;
+function finishRace(win) {
+state.running = false;
+const earned = Math.round(state.score * (win ? 1.25 : 0.6));
+save.points += earned;
+const carName = CARS.find(c => c.id === save.selectedCar).name;
+save.records.unshift({ route: ROUTES[state.routeKey].name, car: carName, score: state.score, win });
+persistSave();
+const banner = document.getElementById('resultBanner');
+banner.className = 'result-banner ' + (win ? 'win' : 'lose');
+banner.textContent = win
+? Маршрут пройден! Начислено ${earned} очков.
+: Экипажи ГАИ зажали вас! Начислено ${earned} очков.;
+banner.style.display = 'block';
+document.getElementById('menuOverlay').style.display = 'flex';
+renderMenu();
+}
+function getRoadMetrics() {
+const roadW = Math.min(canvas.width * 0.62, 460);
+const roadLeft = (canvas.width - roadW) / 2;
+const laneW = roadW / 4;
+return { roadW, roadLeft, laneW };
+}
+function update(dt) {
+if (!state.running) return;
+const route = ROUTES[state.routeKey];
+const car = CARS.find(c => c.id === save.selectedCar);
+const maxSpeed = car.speed + save.upgrades.tuning * 10;
+if (state.weatherMode === 'auto') {
+const p = state.distance / route.length;
+state.weather = p < 0.25 ? 'clear' : p < 0.5 ? 'rain' : p < 0.75 ? 'night' : 'snow';
+}
+const up = keys.ArrowUp || touch.up;
+const down = keys.ArrowDown || touch.down;
+const left = keys.ArrowLeft || touch.left;
+const right = keys.ArrowRight || touch.right;
+const grip = state.weather === 'snow' ? 0.68 : state.weather === 'rain' ? 0.84 : car.grip;
+if (up) state.speed += 95 * car.accel * dt;
+else if (down) state.speed -= 140 * dt;
+else state.speed -= 35 * dt;
+state.speed = Math.max(0, Math.min(maxSpeed, state.speed));
+const steerSpeed = (180 + state.speed * 0.45) * grip;
+if (left) state.playerX -= steerSpeed * dt;
+if (right) state.playerX += steerSpeed * dt;
+const { roadW, laneW } = getRoadMetrics();
+const limitX = roadW / 2 - 24;
+if (Math.abs(state.playerX) > limitX) {
+state.playerX = Math.sign(state.playerX) * limitX;
+state.speed *= 0.94;
+}
+const pxPerSec = state.speed * 3.1;
+state.distance += pxPerSec * dt;
+state.score += Math.floor((state.speed / 45) * dt * 20);
+const townIdx = Math.min(route.towns.length - 1, Math.floor((state.distance / route.length) * route.towns.length));
+state.limit = townIdx % 2 === 1 ? 60 : 90;
+if (state.speed > state.limit + 12) {
+state.pursuitTimer = 5;
+} else {
+state.pursuitTimer = Math.max(0, state.pursuitTimer - dt);
+}
+const crewTier = Math.floor(state.score / 3000);
+if (crewTier > state.lastCrewTier && state.cops.length < 4) {
+state.lastCrewTier = crewTier;
+state.cops.push({ lane: (state.cops.length % 4) - 1.5, yOffset: 170 + state.cops.length * 25, siren: Math.random() * 6 });
+beep(880, 0.18, 'square', 0.04);
+showBanner(Подключен дополнительный экипаж! Всего: ${state.cops.length});
+}
+state.spawnTimer -= dt;
+if (state.spawnTimer <= 0) {
+state.spawnTimer = Math.max(0.55, 1.35 - state.speed / 260);
+const lane = Math.floor(Math.random() * 4);
+state.traffic.push({
+lane,
+y: -90,
+speed: 65 + Math.random() * 65,
+color: COLORS[Math.floor(Math.random() * COLORS.length)]
+});
+if (Math.random() < 0.22) state.cameras.push({ y: -60, flashed: false });
+if (state.pursuitTimer > 0 && Math.random() < 0.16) {
+state.spikes.push({ lane, y: -40 });
+}
+}
+const playerY = canvas.height * 0.72;
+const playerLaneX = canvas.width / 2 + state.playerX;
+for (let i = state.traffic.length - 1; i >= 0; i--) {
+const t = state.traffic[i];
+t.y += (pxPerSec - t.speed * 2.2) * dt;
+const tx = getRoadMetrics().roadLeft + (t.lane + 0.5) * laneW;
+if (Math.abs(tx - playerLaneX) < 34 && Math.abs(t.y - playerY) < 58) {
+state.speed *= 0.55;
+state.busted += 0.35;
+beep(160, 0.12, 'sawtooth', 0.07);
+t.y += 90;
+}
+if (t.y > canvas.height + 120) state.traffic.splice(i, 1);
+}
+for (let i = state.cameras.length - 1; i >= 0; i--) {
+const c = state.cameras[i];
+c.y += pxPerSec * dt;
+if (save.upgrades.radar && !c.flashed && c.y < playerY && playerY - c.y < 260) {
+showBanner('Антирадар: камера впереди!');
+}
+if (!c.flashed && c.y >= playerY) {
+c.flashed = true;
+if (state.speed > state.limit + 10) {
+state.pursuitTimer = 5;
+state.score = Math.max(0, state.score - 250);
+beep(1050, 0.14, 'triangle', 0.06);
+showBanner('Вспышка камеры! Зафиксировано превышение.');
+}
+}
+if (c.y > canvas.height + 100) state.cameras.splice(i, 1);
+}
+for (let i = state.spikes.length - 1; i >= 0; i--) {
+const s = state.spikes[i];
+s.y += pxPerSec * dt;
+const sx = getRoadMetrics().roadLeft + (s.lane + 0.5) * laneW;
+if (Math.abs(sx - playerLaneX) < 28 && Math.abs(s.y - playerY) < 26) {
+state.speed *= 0.4;
+state.busted += 0.55;
+showBanner('Наезд на шипы! Скорость упала.');
+state.spikes.splice(i, 1);
+continue;
+}
+if (s.y > canvas.height + 80) state.spikes.splice(i, 1);
+}
+state.cops.forEach((cop, idx) => {
+cop.siren += dt * 9;
+const targetOffset = state.pursuitTimer > 0 ? 92 + idx * 24 : 260 + idx * 35;
+cop.yOffset += (targetOffset - cop.yOffset) * dt * 2.5;
+if (state.pursuitTimer > 0 && cop.yOffset < 125) {
+state.busted += dt * 0.22;
+}
+});
+if (state.weather === 'rain' || state.weather === 'snow') {
+for (let i = 0; i < 6; i++) {
+state.particles.push({
+x: Math.random() * canvas.width,
+y: -10,
+vy: state.weather === 'rain' ? 520 : 140,
